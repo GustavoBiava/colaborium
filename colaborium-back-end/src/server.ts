@@ -31,9 +31,12 @@ app.setValidatorCompiler(validatorCompiler);
 app.setSerializerCompiler(serializerCompiler);
 
 app.register(fastifyCors, {
-  origin: ["https://colaborium-frontend.vercel.app"],
+  origin: [
+    "https://colaborium-frontend.vercel.app",
+    "http://localhost:5173",
+  ],
   methods: ["POST", "PUT", "PATCH", "OPTIONS", "GET", "DELETE"],
-  credentials: true,  
+  credentials: true,
 });
 
 app.register(fastifySwagger, {
