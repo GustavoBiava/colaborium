@@ -4,7 +4,7 @@ import { Textarea } from "@/shared/components/ui/textarea";
 import { useState } from "react";
 import type { RoomResponse } from "../types/RoomResponse";
 import { RoomFurnitureSelector } from "./RoomFurnitureSelector";
-import Placeholder from "@/assets/sync2.jpeg";
+import Placeholder from "@/assets/sync3.jpeg";
 
 const DESCRIPTION_LIMIT = 500;
 

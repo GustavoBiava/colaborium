@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import type { RoomResponse } from "../types/RoomResponse";
-import Placeholder from "@/assets/sync2.jpeg";
+import Placeholder from "@/assets/sync3.jpeg";
 
 type RoomCardProps = { room: RoomResponse };
 
