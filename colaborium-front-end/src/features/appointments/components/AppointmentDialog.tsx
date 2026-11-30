@@ -81,8 +81,7 @@ export function AppointmentDialog({
   const viewMode = params.get("mode") === "view";
   const id = Number(params.get("id"));
 
-  const onSubmit = (data: AppointmentFormData) => {
-    console.log(data);
+  const onSubmit = async (data: AppointmentFormData) => {
     const payload = {
       ...data,
       data: format(data.data, "yyyy-MM-dd"),
@@ -90,10 +89,13 @@ export function AppointmentDialog({
     };
 
     if (updateMode) {
-      updateAppointment({ id, data: payload });
+      await updateAppointment({ id, data: payload });
     } else {
-      createAppointments(payload);
+      await createAppointments(payload);
     }
+
+    reset({});
+    setOpen(false);
   };
 
   const dialogText = viewMode
