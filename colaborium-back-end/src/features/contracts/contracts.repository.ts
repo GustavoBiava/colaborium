@@ -210,6 +210,91 @@ async function insertContractRooms(
   }
 }
 
+// Adiciona meses à data, respeitando o último dia do mês
+function adicionarMeses(data: string, meses: number): string {
+  const [ano, mes, dia] = data.split("-").map(Number);
+
+  const destino = new Date(Date.UTC(ano, mes - 1 + meses, 1));
+
+  const ultimoDia = new Date(
+    Date.UTC(destino.getUTCFullYear(), destino.getUTCMonth() + 1, 0)
+  ).getUTCDate();
+
+  destino.setUTCDate(Math.min(dia, ultimoDia));
+
+  return destino.toISOString().slice(0, 10);
+}
+
+// GERA AS PARCELAS E CONTAS A RECEBER DO CONTRATO
+async function gerarParcelasContrato(
+  client: PoolClient,
+  contratoId: number,
+  data: ContractInput
+) {
+  for (let parcela = 1; parcela <= data.periodo; parcela++) {
+    const vencimento = adicionarMeses(data.data_inicio, parcela);
+    const inicioPeriodo = adicionarMeses(data.data_inicio, parcela - 1);
+
+    // Gera parcela na tabela pagamento
+    const result = await client.query(
+      `INSERT INTO pagamento (
+        contrato_id,
+        numero_parcela,
+        periodo_inicio,
+        periodo_fim,
+        valor_original,
+        desconto,
+        valor_final,
+        data_vencimento,
+        status
+      )
+      VALUES (
+        $1, $2, $3, $4, $5, 0, $5, $4, 'pendente'
+      )
+      RETURNING id`,
+      [
+        contratoId,
+        parcela,
+        inicioPeriodo,
+        vencimento,
+        data.valor_base,
+      ]
+    );
+
+    const pagamentoId = result.rows[0].id;
+
+    // Gera conta a receber vinculada à parcela
+    await client.query(
+      `INSERT INTO conta_receber (
+        cliente_id,
+        contrato_id,
+        pagamento_id,
+        descricao,
+        valor,
+        data_emissao,
+        data_vencimento,
+        status,
+        juros,
+        multa,
+        desconto,
+        valor_pago
+      )
+      VALUES (
+        $1, $2, $3, $4, $5, CURRENT_DATE,
+        $6, 'pendente', 0, 0, 0, 0
+      )`,
+      [
+        data.cliente_id,
+        contratoId,
+        pagamentoId,
+        `Parcela ${parcela}/${data.periodo} - Contrato ${contratoId}`,
+        data.valor_base,
+        vencimento,
+      ]
+    );
+  }
+}
+
 // CADASTRAR
 export async function createContract(data: ContractInput) {
   const id = await transaction(async (client) => {
@@ -253,6 +338,8 @@ export async function createContract(data: ContractInput) {
       contratoId,
       data.salas
     );
+
+    await gerarParcelasContrato(client, contratoId, data);
 
     return contratoId;
   });
