@@ -14,20 +14,7 @@ type RoomFormProps = {
 };
 
 export default function RoomEditForm({ onSubmit, room }: RoomFormProps) {
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
-  
   const [description, setDescription] = useState(room?.descricao ?? "");
-
-  function handleImageChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-
-    if (file) {
-      if (imagePreview) {
-        URL.revokeObjectURL(imagePreview);
-      }
-      setImagePreview(URL.createObjectURL(file));
-    }
-  }
 
   function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -41,9 +28,13 @@ export default function RoomEditForm({ onSubmit, room }: RoomFormProps) {
     <form
       onSubmit={handleSubmit}
       id="room-edit-form"
-      className="grid grid-cols-[2fr_2fr] gap-10"
+      className="grid grid-cols-[2fr_2fr] gap-10 flex-1 min-h-0"
     >
-      <div className="grid grid-cols-2 gap-4 content-start items-start">
+      <div>
+        <img src={Placeholder} className="h-[95%]" />
+      </div>
+
+      <div className="grid grid-cols-2 gap-4 content-start items-start min-h-0 overflow-x-hidden overflow-y-auto h-[80%] pr-2">
         <div className="col-span-2 flex flex-col gap-2">
           <Label htmlFor="nome" className="mt-2">
             Nome:
@@ -127,42 +118,10 @@ export default function RoomEditForm({ onSubmit, room }: RoomFormProps) {
             {description.length} / {DESCRIPTION_LIMIT}
           </span>
         </div>
-      </div>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="roomImage" className="mt-2 mb-2">
-          Imagem da sala:
-        </Label>
-
-        <label
-          htmlFor="roomImage"
-          className="relative flex aspect-[4/2] w-full cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-[#222222]"
-        >
-          {imagePreview ? (
-            <img
-              src={imagePreview}
-              alt="Pré-visualização da sala"
-              className="h-full w-full object-cover"
-              onError={(e) => {
-                e.currentTarget.src = Placeholder;
-              }}
-            />
-          ) : (
-            <span className="px-2 text-center text-sm text-gray-400">
-              Clique para enviar uma imagem
-            </span>
-          )}
-        </label>
-        <Input
-          id="roomImage"
-          name="roomImage"
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={handleImageChange}
-        />
-
-        <RoomFurnitureSelector room={room} />
+        <div className="col-span-2">
+          <RoomFurnitureSelector room={room} />
+        </div>
       </div>
     </form>
   );
