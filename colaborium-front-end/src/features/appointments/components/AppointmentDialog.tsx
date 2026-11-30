@@ -327,22 +327,22 @@ export function AppointmentDialog({
         </ScrollArea>
 
         <DialogFooter className="flex flex-row  justify-between items-center w-full">
+          <Button variant="outline" onClick={() => setOpen(false)}>
+            Fechar
+          </Button>
           <div className="flex flex-row gap-3">
             {viewMode ? (
               <Button
-                variant="outline"
+                variant="default"
                 onClick={() => setParams({ mode: "update", id: id.toString() })}
               >
                 <Pencil />
               </Button>
             ) : (
-              <Button form="reservation-form" type="submit" variant="outline">
+              <Button form="reservation-form" type="submit" variant="default">
                 {dialogText.button}
               </Button>
             )}
-            <Button variant="outline" onClick={() => setOpen(false)}>
-              Fechar
-            </Button>
           </div>
         </DialogFooter>
       </DialogContent>

@@ -21,7 +21,10 @@ export function appointmentToEvent(
     extendedProps: {
       cliente_id: ap.cliente_id,
       sala_id: ap.sala_id,
-      data: new Date(ap.data),
+      data: (() => {
+        const [y, m, d] = ap.data.split("T")[0].split("-").map(Number);
+        return new Date(y, m - 1, d);
+      })(),
       inicio: ap.inicio.slice(0, 5),
       fim: ap.fim.slice(0, 5),
       finalidade: ap.finalidade,

@@ -5,9 +5,18 @@ export const appointmentSchema = z.object({
   sala_id: z.number().min(1, "Sala é obrigatória"),
   data: z
     .date({ message: "A data é obrigatória" })
-    .refine((date) => date >= new Date(), {
-      message: "A data não pode ser anterior à data atual",
-    }),
+    .refine(
+      (date) => {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const d = new Date(date);
+        d.setHours(0, 0, 0, 0);
+        return d >= today;
+      },
+      {
+        message: "A data não pode ser anterior à data atual",
+      },
+    ),
   inicio: z.string({ message: "O horário de início é obrigatório" }).min(1, {
     message: "O horário de início é obrigatório",
   }),
