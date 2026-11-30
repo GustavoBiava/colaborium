@@ -1,4 +1,4 @@
-import Logo from "@/assets/logo-placeholder.png";
+import Logo from "@/assets/logo_white.png";
 import { LoginCarousel } from "./components/LoginCarousel";
 import LoginForm from "./components/LoginForm";
 
